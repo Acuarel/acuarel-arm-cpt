@@ -1,0 +1,229 @@
+<!-- 
+Ejemplos de uso de shortcodes de Acuarel ARM CPT
+================================================
+
+Copia y pega estos ejemplos en páginas o entradas de WordPress
+para mostrar tu menú de restaurante de diferentes formas.
+-->
+
+<!-- MENÚ COMPLETO EN FORMATO ACCORDION -->
+<h2>Nuestra Carta Completa</h2>
+[acuarel_menu estilo="accordion" mostrar_precios="true" mostrar_alergenos="true" mostrar_descripcion="true"]
+
+<!-- MENÚ EN FORMATO GRID DE 2 COLUMNAS -->
+<h2>Menú en Columnas</h2>
+[acuarel_menu estilo="grid" columnas="2" mostrar_precios="true"]
+
+<!-- MENÚ DE UNA CATEGORÍA ESPECÍFICA -->
+<h2>Nuestros Entrantes</h2>
+[acuarel_productos categoria="entrantes" estilo="lista" mostrar_alergenos="true"]
+
+<!-- MENÚ DEL DÍA -->
+<div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+    [acuarel_menu_dia estilo="clasico" titulo="Menú del Día"]
+</div>
+
+<!-- MENÚ DEL DÍA MODERNO -->
+<div style="margin: 30px 0;">
+    [acuarel_menu_dia estilo="moderno" titulo="Today's Special"]
+</div>
+
+<!-- SOLO CATEGORÍAS PARA NAVEGACIÓN -->
+<h2>Explora Nuestras Secciones</h2>
+[acuarel_categorias estilo="grid" columnas="3" mostrar_contador="true" mostrar_descripcion="true"]
+
+<!-- MENÚ SIN PRECIOS (PARA REDES SOCIALES) -->
+<h2>Lo que ofrecemos</h2>
+[acuarel_menu estilo="lista" mostrar_precios="false" mostrar_alergenos="false"]
+
+<!-- MENÚ SOLO CON DESCRIPCIONES -->
+<h2>Ingredientes y Preparación</h2>
+[acuarel_menu estilo="accordion" mostrar_precios="false" mostrar_descripcion="true"]
+
+<!-- FILTRO POR CATEGORÍAS ESPECÍFICAS -->
+<h2>Platos Principales</h2>
+[acuarel_productos categoria="segundos" estilo="grid" columnas="2"]
+
+<h2>Para Compartir</h2>
+[acuarel_productos categoria="tapas" estilo="lista"]
+
+<!-- EJEMPLOS CON CSS PERSONALIZADO -->
+<style>
+/* MENÚ CON ESTILO PERSONALIZADO */
+.mi-menu-especial .acuarel-menu-container {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 30px;
+    color: white;
+}
+
+.mi-menu-especial .acuarel-categoria-header {
+    background: rgba(255,255,255,0.1) !important;
+    color: white !important;
+    border-radius: 10px;
+}
+
+.mi-menu-especial .precio {
+    background: #ff6b6b !important;
+}
+
+/* MENÚ MINIMALISTA */
+.menu-minimalista .acuarel-producto-item {
+    border: none;
+    border-bottom: 1px solid #eee;
+    border-radius: 0;
+    padding: 15px 0;
+}
+
+.menu-minimalista .producto-nombre {
+    font-family: 'Georgia', serif;
+    font-size: 18px;
+}
+
+.menu-minimalista .precio {
+    background: none;
+    color: #333;
+    font-weight: bold;
+    border: none;
+    padding: 0;
+}
+</style>
+
+<div class="mi-menu-especial">
+    <h2 style="color: white; text-align: center;">Menú Premium</h2>
+    [acuarel_menu estilo="accordion" mostrar_precios="true"]
+</div>
+
+<div class="menu-minimalista">
+    <h2>Estilo Minimalista</h2>
+    [acuarel_menu estilo="lista" mostrar_alergenos="false"]
+</div>
+
+<!-- MENÚ PARA IMPRESIÓN -->
+<div class="solo-impresion" style="display: none;">
+    <h1>RESTAURANTE - CARTA</h1>
+    [acuarel_menu estilo="lista" mostrar_precios="true" mostrar_descripcion="true"]
+    
+    <div style="page-break-before: always;">
+        [acuarel_menu_dia titulo="MENÚ DEL DÍA"]
+    </div>
+</div>
+
+<style media="print">
+.solo-impresion { display: block !important; }
+.no-imprimir { display: none !important; }
+</style>
+
+<!-- MENÚ RESPONSIVE AVANZADO -->
+<div class="menu-responsive">
+    <!-- Móvil: Solo categorías -->
+    <div class="mobile-only">
+        [acuarel_categorias estilo="lista" enlazar="true"]
+    </div>
+    
+    <!-- Tablet y Desktop: Menú completo -->
+    <div class="desktop-only">
+        [acuarel_menu estilo="grid" columnas="2" mostrar_precios="true"]
+    </div>
+</div>
+
+<style>
+@media (max-width: 768px) {
+    .desktop-only { display: none; }
+    .mobile-only { display: block; }
+}
+
+@media (min-width: 769px) {
+    .desktop-only { display: block; }
+    .mobile-only { display: none; }
+}
+</style>
+
+<!-- MENÚ CON JAVASCRIPT PERSONALIZADO -->
+<div id="menu-interactivo">
+    [acuarel_menu estilo="accordion"]
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Añadir contador de productos visible
+    const productos = document.querySelectorAll('.acuarel-producto-item');
+    const contador = document.createElement('div');
+    contador.innerHTML = `<p><strong>Total de platos: ${productos.length}</strong></p>`;
+    contador.style.textAlign = 'center';
+    contador.style.padding = '20px';
+    contador.style.background = '#f8f9fa';
+    contador.style.borderRadius = '8px';
+    contador.style.margin = '20px 0';
+    
+    const menuContainer = document.querySelector('#menu-interactivo .acuarel-menu-container');
+    if (menuContainer) {
+        menuContainer.appendChild(contador);
+    }
+    
+    // Destacar productos con alérgenos
+    document.querySelectorAll('.producto-alergenos').forEach(function(alergenos) {
+        if (alergenos.children.length > 0) {
+            alergenos.closest('.acuarel-producto-item').style.borderLeft = '4px solid #f39c12';
+        }
+    });
+});
+</script>
+
+<!-- 
+CONSEJOS DE USO:
+================
+
+1. PARÁMETROS COMUNES:
+   - estilo: "accordion", "lista", "grid"
+   - mostrar_precios: "true" o "false"
+   - mostrar_descripcion: "true" o "false"
+   - mostrar_alergenos: "true" o "false"
+   - columnas: 1, 2, 3, o 4 (solo para estilo grid)
+
+2. FILTROS POR CATEGORÍA:
+   - Usa el slug de la categoría: categoria="entrantes"
+   - O usa el ID: categoria="123"
+
+3. PERSONALIZACIÓN CSS:
+   - Usa las clases CSS documentadas en el README
+   - Prueba en diferentes dispositivos
+   - Considera la impresión
+
+4. RENDIMIENTO:
+   - No uses demasiados shortcodes en la misma página
+   - Para menús grandes, considera paginar o usar AJAX
+   - Los shortcodes se pueden cachear
+
+5. ACCESIBILIDAD:
+   - Los shortcodes incluyen ARIA labels
+   - Navegación por teclado habilitada
+   - Contraste adecuado en los estilos por defecto
+
+6. SEO:
+   - Los shortcodes generan HTML semántico
+   - Usa headings (h2, h3) para estructura
+   - Incluye texto alternativo para contexto
+-->
+
+<!-- EJEMPLO COMPLETO DE PÁGINA DE MENÚ -->
+<div class="pagina-menu-completa">
+    <header style="text-align: center; margin-bottom: 40px;">
+        <h1>Bienvenidos a Nuestro Restaurante</h1>
+        <p>Descubre nuestra selección de platos tradicionales y modernos</p>
+    </header>
+    
+    <section style="margin-bottom: 40px;">
+        [acuarel_menu_dia estilo="moderno"]
+    </section>
+    
+    <section>
+        <h2>Nuestra Carta Completa</h2>
+        [acuarel_menu estilo="accordion" mostrar_precios="true" mostrar_alergenos="true"]
+    </section>
+    
+    <footer style="text-align: center; margin-top: 40px; padding: 20px; background: #f8f9fa;">
+        <p>¿Tienes alguna alergia o intolerancia? Consulta con nuestro personal.</p>
+        <small>Los precios pueden variar sin previo aviso</small>
+    </footer>
+</div>

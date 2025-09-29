@@ -1,0 +1,960 @@
+/* Acuarel ARM CPT - Estilos de Administración */
+
+/* Variables CSS */
+:root {
+    --acuarel-primary: #2271b1;
+    --acuarel-primary-hover: #135e96;
+    --acuarel-secondary: #646970;
+    --acuarel-success: #00a32a;
+    --acuarel-warning: #f0b849;
+    --acuarel-danger: #dc3232;
+    --acuarel-border: #c3c4c7;
+    --acuarel-background: #f6f7f7;
+    --acuarel-shadow: rgba(0, 0, 0, 0.1);
+    --acuarel-radius: 4px;
+    --acuarel-spacing: 15px;
+}
+
+/* Estilos generales del plugin */
+.acuarel-arm-cpt-admin {
+    background: #fff;
+    padding: var(--acuarel-spacing);
+    border-radius: var(--acuarel-radius);
+    box-shadow: 0 1px 3px var(--acuarel-shadow);
+    margin-top: 20px;
+}
+
+/* Grid de dos columnas para settings */
+.acuarel-arm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--acuarel-spacing);
+    margin-top: var(--acuarel-spacing);
+}
+
+@media (max-width: 768px) {
+    .acuarel-arm-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Controles de la vista integrada */
+.acuarel-arm-controls {
+    background: var(--acuarel-background);
+    padding: var(--acuarel-spacing);
+    border-radius: var(--acuarel-radius);
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.acuarel-arm-controls h2 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--acuarel-secondary);
+}
+
+/* Accordion de categorías */
+.acuarel-arm-accordion {
+    border: 1px solid var(--acuarel-border);
+    border-radius: var(--acuarel-radius);
+    overflow: hidden;
+}
+
+.categoria-item {
+    border-bottom: 1px solid var(--acuarel-border);
+    background: #fff;
+    transition: all 0.3s ease;
+}
+
+.categoria-item:last-child {
+    border-bottom: none;
+}
+
+.categoria-item.ui-sortable-helper {
+    box-shadow: 0 4px 8px var(--acuarel-shadow);
+    transform: rotate(2deg);
+}
+
+.categoria-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: none;
+    padding: var(--acuarel-spacing);
+    margin: 0;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+/* Posicionamiento de elementos dentro del header */
+.categoria-actions,
+.ui-sortable-handler {
+    z-index: 2;
+    position: relative;
+}
+
+.categoria-title {
+    flex-grow: 1;
+    cursor: pointer;
+}
+
+.categoria-header:hover {
+    background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+}
+
+.categoria-header.ui-state-active {
+    background: linear-gradient(135deg, var(--acuarel-primary) 0%, var(--acuarel-primary-hover) 100%);
+    color: white;
+}
+
+.categoria-title {
+    font-size: 16px;
+    font-weight: 600;
+    flex-grow: 1;
+}
+
+.categoria-actions {
+    display: flex;
+    gap: 5px;
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+    margin-right: 50px; /* Espacio para el handler */
+}
+
+.categoria-header:hover .categoria-actions {
+    opacity: 1;
+}
+
+.categoria-content {
+    padding: 0;
+    background: #fff;
+    border-top: 1px solid var(--acuarel-border);
+    overflow: hidden;
+}
+
+/* Estilos específicos para accordion jQuery UI */
+.ui-accordion .ui-accordion-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+}
+
+.ui-accordion .ui-accordion-content {
+    padding: 0 !important;
+    border-top: 1px solid var(--acuarel-border) !important;
+}
+
+/* Indicador visual de expansión/colapso */
+.categoria-header::after {
+    content: '▼';
+    font-size: 12px;
+    color: var(--acuarel-secondary);
+    transition: transform 0.3s ease;
+    margin-left: 10px;
+    pointer-events: none;
+    position: absolute;
+    left:5px;
+    order: 10; /* Asegurar que esté al final */
+    display:none; /*de momento*/
+}
+
+.ui-accordion-header.ui-state-active::after {
+    transform: rotate(180deg);
+}
+
+/* Sección de productos */
+.productos-section {
+    padding: var(--acuarel-spacing);
+}
+
+.productos-controls {
+    background: var(--acuarel-background);
+    border: 1px solid var(--acuarel-border);
+    border-radius: var(--acuarel-radius);
+    padding: 10px var(--acuarel-spacing);
+    margin-bottom: var(--acuarel-spacing);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.productos-controls .button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Lista de productos */
+.productos-list {
+    border: 1px solid var(--acuarel-border);
+    border-radius: var(--acuarel-radius);
+    overflow: hidden;
+}
+
+.producto-item {
+    background: #fff;
+    border-bottom: 1px solid #f0f0f1;
+    transition: all 0.3s ease;
+    cursor: move;
+}
+
+.producto-item:last-child {
+    border-bottom: none;
+}
+
+.producto-item:hover {
+    background: #f8f9fa;
+    box-shadow: inset 3px 0 0 var(--acuarel-primary);
+}
+
+.producto-item.ui-sortable-helper {
+    box-shadow: 0 2px 6px var(--acuarel-shadow);
+    transform: rotate(1deg);
+    background: #fff;
+}
+
+.producto-header {
+    padding: 12px var(--acuarel-spacing);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.producto-title {
+    font-weight: 600;
+    color: var(--acuarel-secondary);
+    flex-grow: 1;
+    min-width: 200px;
+}
+
+.producto-prices {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.precio {
+    background: var(--acuarel-success);
+    color: white;
+    padding: 4px 8px;
+    border-radius: var(--acuarel-radius);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.producto-alergenos {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    margin-left: auto;
+}
+
+.alergeno-icon {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background: var(--acuarel-warning);
+    color: white;
+    text-align: center;
+    line-height: 24px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: help;
+    transition: transform 0.2s ease;
+}
+
+.alergeno-icon:hover {
+    transform: scale(1.1);
+}
+
+.producto-actions {
+    display: flex;
+    gap: 5px;
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+}
+
+.producto-item:hover .producto-actions {
+    opacity: 1;
+}
+
+.producto-descripcion {
+    padding: 0 var(--acuarel-spacing) 12px;
+    font-style: italic;
+    color: var(--acuarel-secondary);
+    font-size: 14px;
+    border-top: 1px solid #f0f0f1;
+    margin-top: 8px;
+    padding-top: 8px;
+}
+
+/* Botones pequeños mejorados */
+.button-small {
+    padding: 4px 8px !important;
+    font-size: 12px !important;
+    height: auto !important;
+    min-height: auto !important;
+    line-height: 1.2 !important;
+    border-radius: 3px !important;
+}
+
+/* Iconos para botones */
+.button-icon {
+    font-size: 14px;
+    margin-right: 5px;
+}
+
+/* Zona peligrosa */
+.zona-peligrosa .postbox-header {
+    background: linear-gradient(135deg, var(--acuarel-danger) 0%, #b32d2d 100%);
+}
+
+.zona-peligrosa .inside {
+    border-left: 4px solid var(--acuarel-danger);
+    background: #fef7f7;
+}
+
+.zona-peligrosa .button {
+    border-color: var(--acuarel-danger);
+    color: var(--acuarel-danger);
+}
+
+.zona-peligrosa .button:hover {
+    background: var(--acuarel-danger);
+    color: white;
+}
+
+/* Estilos para postbox h2 */
+.postbox h2,
+.postbox .postbox-header h2,
+.postbox h2.hndle {
+    margin: 0;
+    padding: 12px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #23282d;
+}
+
+.postbox .inside h2 {
+    margin: 0 0 10px 0;
+    padding: 0 15px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #23282d;
+}
+
+/* Espaciado general dentro de postbox */
+.postbox .inside {
+    padding: 15px;
+}
+
+.postbox .inside > *:first-child {
+    margin-top: 0;
+}
+
+.postbox .inside > *:last-child {
+    margin-bottom: 0;
+}
+
+/* Metaboxes personalizados */
+.acuarel-meta-box {
+    background: #fff;
+    border: 1px solid var(--acuarel-border);
+    border-radius: var(--acuarel-radius);
+    padding: var(--acuarel-spacing);
+}
+
+.acuarel-meta-row {
+    margin-bottom: var(--acuarel-spacing);
+}
+
+.acuarel-meta-row:last-child {
+    margin-bottom: 0;
+}
+
+.acuarel-meta-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--acuarel-secondary);
+}
+
+.acuarel-meta-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--acuarel-border);
+    border-radius: var(--acuarel-radius);
+    font-size: 14px;
+    transition: border-color 0.2s ease;
+}
+
+.acuarel-meta-input:focus {
+    border-color: var(--acuarel-primary);
+    outline: none;
+    box-shadow: 0 0 0 1px var(--acuarel-primary);
+}
+
+.acuarel-meta-textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.acuarel-meta-description {
+    font-size: 12px;
+    color: var(--acuarel-secondary);
+    margin-top: 5px;
+    font-style: italic;
+}
+
+/* Checkbox para alérgenos */
+.alergenos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.alergeno-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: var(--acuarel-background);
+    border-radius: var(--acuarel-radius);
+    transition: background-color 0.2s ease;
+}
+
+.alergeno-checkbox:hover {
+    background: #e9ecef;
+}
+
+.alergeno-checkbox input[type="checkbox"] {
+    margin: 0;
+}
+
+.alergeno-checkbox label {
+    margin: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Campos de precio */
+.precios-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--acuarel-spacing);
+}
+
+@media (max-width: 600px) {
+    .precios-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Mensajes de estado */
+.acuarel-message {
+    padding: 12px var(--acuarel-spacing);
+    border-radius: var(--acuarel-radius);
+    margin: 10px 0;
+    border-left: 4px solid;
+}
+
+.acuarel-message.success {
+    background: #f0f8f0;
+    border-color: var(--acuarel-success);
+    color: #155724;
+}
+
+.acuarel-message.error {
+    background: #f8f0f0;
+    border-color: var(--acuarel-danger);
+    color: #721c24;
+}
+
+.acuarel-message.warning {
+    background: #fefcf0;
+    border-color: var(--acuarel-warning);
+    color: #856404;
+}
+
+/* Loading spinner */
+.acuarel-loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid var(--acuarel-primary);
+    border-radius: 50%;
+    animation: acuarel-spin 1s linear infinite;
+}
+
+@keyframes acuarel-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+    .producto-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .producto-prices,
+    .producto-alergenos {
+        margin-left: 0;
+    }
+
+    .categoria-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .categoria-actions {
+        align-self: flex-end;
+    }
+}
+
+/* Drag handle visual */
+.producto-item::before {
+    content: "☰";
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--acuarel-border);
+    font-size: 12px;
+    line-height: 1;
+    cursor: move;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.producto-item:hover::before {
+    opacity: 0.5;
+}
+
+.producto-header {
+    position: relative;
+    padding-left: 25px;
+}
+
+/* Mejoras para la accesibilidad */
+.button:focus,
+.acuarel-meta-input:focus {
+    outline: 2px solid var(--acuarel-primary);
+    outline-offset: 2px;
+}
+
+/* Animaciones suaves */
+.categoria-item,
+.producto-item {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.categoria-content {
+    overflow: hidden;
+}
+
+/* Estilos para elementos vacíos */
+.productos-list:empty::after {
+    content: "No hay productos en esta categoría. Haz clic en 'Añadir Producto' para crear uno.";
+    display: block;
+    text-align: center;
+    padding: 40px var(--acuarel-spacing);
+    color: var(--acuarel-secondary);
+    font-style: italic;
+    background: var(--acuarel-background);
+}
+
+/* ===============================================
+   NOTIFICACIONES GROWL
+   =============================================== */
+
+/* Contenedor de notificaciones */
+.acuarel-growl-container {
+    position: fixed;
+    top: 42px;
+    right: 20px;
+    z-index: 999999;
+    pointer-events: none;
+    max-width: 400px;
+}
+
+/* Notificación individual */
+.acuarel-growl-notification {
+    background: #fff;
+    border-left: 4px solid var(--acuarel-primary);
+    border-radius: var(--acuarel-radius);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    margin-bottom: 10px;
+    padding: 15px 20px 15px 50px;
+    position: relative;
+    pointer-events: auto;
+    transform: translateX(100%);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Estados de la notificación */
+.acuarel-growl-notification.show {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.acuarel-growl-notification.hide {
+    transform: translateX(100%);
+    opacity: 0;
+}
+
+/* Tipos de notificación */
+.acuarel-growl-notification.success {
+    border-left-color: var(--acuarel-success);
+}
+
+.acuarel-growl-notification.error {
+    border-left-color: var(--acuarel-danger);
+}
+
+.acuarel-growl-notification.warning {
+    border-left-color: var(--acuarel-warning);
+}
+
+.acuarel-growl-notification.info {
+    border-left-color: var(--acuarel-primary);
+}
+
+/* Icono de la notificación */
+.acuarel-growl-notification::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.acuarel-growl-notification.success::before {
+    content: '✓';
+    background: var(--acuarel-success);
+    border-radius: 50%;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.acuarel-growl-notification.error::before {
+    content: '✕';
+    background: var(--acuarel-danger);
+    border-radius: 50%;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.acuarel-growl-notification.warning::before {
+    content: '⚠';
+    background: var(--acuarel-warning);
+    border-radius: 50%;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.acuarel-growl-notification.info::before {
+    content: 'i';
+    background: var(--acuarel-primary);
+    border-radius: 50%;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* Contenido de la notificación */
+.acuarel-growl-title {
+    font-weight: 600;
+    font-size: 14px;
+    margin: 0 0 5px 0;
+    color: #23282d;
+}
+
+.acuarel-growl-message {
+    font-size: 13px;
+    color: #646970;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Botón de cerrar */
+.acuarel-growl-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: #646970;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.acuarel-growl-close:hover {
+    background: rgba(0, 0, 0, 0.1);
+    color: #23282d;
+}
+
+/* Barra de progreso para auto-dismiss */
+.acuarel-growl-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 0 0 var(--acuarel-radius) var(--acuarel-radius);
+    transform-origin: left;
+    transform: scaleX(1);
+    transition: transform linear;
+}
+
+.acuarel-growl-notification.success .acuarel-growl-progress {
+    background: var(--acuarel-success);
+}
+
+.acuarel-growl-notification.error .acuarel-growl-progress {
+    background: var(--acuarel-danger);
+}
+
+.acuarel-growl-notification.warning .acuarel-growl-progress {
+    background: var(--acuarel-warning);
+}
+
+.acuarel-growl-notification.info .acuarel-growl-progress {
+    background: var(--acuarel-primary);
+}
+
+/* Animación de entrada */
+@keyframes growlSlideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .acuarel-growl-container {
+        top: 56px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+
+    .acuarel-growl-notification {
+        transform: translateY(-100%);
+    }
+
+    .acuarel-growl-notification.show {
+        transform: translateY(0);
+    }
+
+    .acuarel-growl-notification.hide {
+        transform: translateY(-100%);
+    }
+}
+.postbox{
+    position: relative;
+
+}
+.postbox .inside {
+    transition: var(--sjb-hover-speed) filter linear;
+}
+
+/* Estilos para estado de carga en postbox */
+.postbox.is-loading .inside{
+    pointer-events: none;
+    filter: blur(2px);
+
+
+}
+
+/* .postbox.is-loading::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.9);
+    z-index: 10;
+    border-radius: var(--acuarel-radius);
+    backdrop-filter: blur(1px);
+} */
+
+.postbox.is-loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120px;
+    height: 120px;
+    margin: -60px 0 0 -60px;
+    z-index: 11;
+    background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150"><path fill="none" stroke="%23B1DA1F" stroke-width="15" stroke-linecap="round" stroke-dasharray="300 385" stroke-dashoffset="0" d="M275 75c0 31-27 50-50 50-58 0-92-100-150-100-28 0-50 22-50 50s23 50 50 50c58 0 92-100 150-100 24 0 50 19 50 50Z"><animate attributeName="stroke-dashoffset" calcMode="spline" dur="2" values="685;-685" keySplines="0 0 1 1" repeatCount="indefinite"></animate></path></svg>');
+
+
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+    animation: acuarel-loader-fade-in 0.3s ease-in-out;
+}
+
+@keyframes acuarel-loader-fade-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .postbox.is-loading::after {
+        width: 40px;
+        height: 40px;
+        margin: -20px 0 0 -20px;
+    }
+}
+
+/* Estilos para inputs numéricos */
+input[type="number"][name="export_expiration_time"] {
+    text-align: right;
+    padding-right: 8px;
+}
+
+/* Aplicar alineación a la derecha para todos los inputs numéricos con step */
+input[type="number"][step] {
+    text-align: right;
+    padding-right: 8px;
+}
+
+/* Estilos para drag & drop */
+.categoria-header {
+    position: relative;
+    cursor: default;
+}
+
+.categoria-header:hover {
+    background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+}
+
+/* Handler de drag & drop */
+.ui-sortable-handler {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: move;
+    color: #666;
+    font-size: 16px;
+    line-height: 1;
+    opacity: 0.4;
+    transition: all 0.3s ease;
+    padding: 6px 4px;
+    user-select: none;
+    border-radius: 3px;
+}
+
+.ui-sortable-handler:hover {
+    opacity: 1;
+    color: var(--acuarel-primary);
+    background: rgba(34, 113, 177, 0.1);
+}
+
+.ui-sortable-handler::before {
+    content: "☰";
+    font-weight: bold;
+    cursor: grab;
+}
+
+/* Estilos durante el drag */
+
+.ui-sortable-handler:active::before  {
+    cursor: grabbing;
+    opacity: 0.8;
+    color: var(--acuarel-primary);
+}
+
+.ui-sortable-helper {
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3) !important;
+    transform: rotate(2deg) !important;
+    z-index: 1000 !important;
+}
+
+.ui-sortable-placeholder {
+    background: #f0f8ff !important;
+    border: 2px dashed var(--acuarel-primary) !important;
+    border-radius: 4px !important;
+    margin: 5px 0 !important;
+    position: relative !important;
+    opacity: 0.8 !important;
+}
+
+.ui-sortable-placeholder::before {
+    content: "Suelta la categoría aquí" !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    color: var(--acuarel-primary) !important;
+    font-weight: bold !important;
+    font-size: 14px !important;
+}
