@@ -18,6 +18,8 @@ class AcuarelARM_CPT_Admin {
         add_action('current_screen', array($this, 'redirect_to_integrated_view'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_scripts'));
         add_action('wp_ajax_acuarel_arm_cpt_ajax', array($this, 'handle_ajax'));
+        add_action('wp_ajax_acuarel_save_categoria', array($this, 'ajax_save_categoria'));
+        add_action('wp_ajax_acuarel_delete_categoria', array($this, 'ajax_delete_categoria'));
         
         // Personalizar las páginas de listado
         add_filter('views_edit-arm-categorias', array($this, 'add_categorias_views'));
@@ -252,7 +254,7 @@ class AcuarelARM_CPT_Admin {
      * Página de configuración
      */
     public function settings_page() {
-        $keep_data = get_option('acuarel_arm_cpt_keep_data_on_uninstall', false);
+        $keep_data = get_option('acuarel_arm_cpt_keep_data_on_uninstall', 0);
         $export_expiration_time = get_option('acuarel_arm_cpt_export_expiration_time', 3600);
 
         ?>
@@ -472,9 +474,9 @@ class AcuarelARM_CPT_Admin {
             <h1><?php _e('Gestión de Menú', 'acuarel-arm-cpt'); ?></h1>
             
             <div class="acuarel-arm-controls">
-                <a href="<?php echo admin_url('post-new.php?post_type=arm-categorias'); ?>" class="button button-primary">
+                <button type="button" class="button button-primary nueva-categoria-btn">
                     <?php _e('Añadir Categoría', 'acuarel-arm-cpt'); ?>
-                </a>
+                </button>
             </div>
 
             <div id="categorias-accordion" class="acuarel-arm-accordion">
@@ -499,8 +501,15 @@ class AcuarelARM_CPT_Admin {
                         <h3 class="categoria-header">
                             <span class="categoria-title"><?php echo esc_html($categoria->post_title); ?></span>
                             <div class="categoria-actions">
-                                <a href="<?php echo get_edit_post_link($categoria->ID); ?>" class="button button-small" title="<?php _e('Editar', 'acuarel-arm-cpt'); ?>">✏️</a>
-                                <a href="<?php echo get_delete_post_link($categoria->ID); ?>" class="button button-small" title="<?php _e('Eliminar', 'acuarel-arm-cpt'); ?>" onclick="return confirm('<?php _e('¿Estás seguro?', 'acuarel-arm-cpt'); ?>')">🗑️</a>
+                                <button type="button" class="button button-small editar-categoria-btn" 
+                                        data-id="<?php echo $categoria->ID; ?>" 
+                                        data-nombre="<?php echo esc_attr($categoria->post_title); ?>" 
+                                        data-descripcion="<?php echo esc_attr($categoria->post_content); ?>"
+                                        title="<?php _e('Editar', 'acuarel-arm-cpt'); ?>">✏️</button>
+                                <button type="button" class="button button-small eliminar-categoria-btn" 
+                                        data-id="<?php echo $categoria->ID; ?>" 
+                                        data-nombre="<?php echo esc_attr($categoria->post_title); ?>"
+                                        title="<?php _e('Eliminar', 'acuarel-arm-cpt'); ?>">🗑️</button>
                             </div>
                             <span class="ui-sortable-handler" title="<?php _e('Arrastrar para reordenar', 'acuarel-arm-cpt'); ?>"></span>
                         </h3>
@@ -558,6 +567,41 @@ class AcuarelARM_CPT_Admin {
                         </div>
                     </div>
                 <?php endforeach; ?>
+            </div>
+        </div>
+
+        <!-- Modal para edición de categorías -->
+        <div id="categoria-modal" class="acuarel-modal-overlay">
+            <div class="acuarel-modal">
+                <div class="acuarel-modal-header">
+                    <h2 class="acuarel-modal-title"><?php _e('Editar Categoría', 'acuarel-arm-cpt'); ?></h2>
+                    <button class="acuarel-modal-close" type="button">&times;</button>
+                </div>
+                <div class="acuarel-modal-body">
+                    <form id="categoria-form">
+                        <input type="hidden" id="categoria-id" name="categoria_id" value="">
+                        <div class="acuarel-modal-field">
+                            <label class="acuarel-modal-label" for="categoria-nombre">
+                                <?php _e('Nombre de la Categoría', 'acuarel-arm-cpt'); ?>
+                            </label>
+                            <input type="text" id="categoria-nombre" name="categoria_nombre" class="acuarel-modal-input" required>
+                        </div>
+                        <div class="acuarel-modal-field">
+                            <label class="acuarel-modal-label" for="categoria-descripcion">
+                                <?php _e('Descripción', 'acuarel-arm-cpt'); ?>
+                            </label>
+                            <textarea id="categoria-descripcion" name="categoria_descripcion" class="acuarel-modal-input acuarel-modal-textarea"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="acuarel-modal-footer">
+                    <button type="button" class="acuarel-modal-btn acuarel-modal-btn-secondary" id="modal-cancel">
+                        <?php _e('Cancelar', 'acuarel-arm-cpt'); ?>
+                    </button>
+                    <button type="button" class="acuarel-modal-btn acuarel-modal-btn-primary" id="modal-save">
+                        <?php _e('Guardar', 'acuarel-arm-cpt'); ?>
+                    </button>
+                </div>
             </div>
         </div>
         <?php
@@ -646,8 +690,12 @@ class AcuarelARM_CPT_Admin {
             wp_send_json_error('No tienes permisos para realizar esta acción.');
         }
 
-        $keep_data = isset($_POST['keep_data_on_uninstall']) ? 1 : 0;
+        $keep_data = isset($_POST['keep_data_on_uninstall']) ? intval($_POST['keep_data_on_uninstall']) : 0;
         $export_expiration = isset($_POST['export_expiration_time']) ? absint($_POST['export_expiration_time']) : 3600;
+        
+        // Debug log
+        error_log('Ajax save settings - POST data: ' . print_r($_POST, true));
+        error_log('Ajax save settings - keep_data calculated: ' . $keep_data);
         
         if ($export_expiration < 60) {
             $export_expiration = 60;
@@ -1115,6 +1163,120 @@ class AcuarelARM_CPT_Admin {
     public function delete_export_file($file_path) {
         if (file_exists($file_path)) {
             unlink($file_path);
+        }
+    }
+
+    /**
+     * AJAX: Guardar categoría (crear/editar)
+     */
+    public function ajax_save_categoria() {
+        // Verificar nonce
+        if (!check_ajax_referer('acuarel-arm-cpt-nonce', 'nonce', false)) {
+            wp_send_json_error(array('message' => __('Acceso no autorizado', 'acuarel-arm-cpt')));
+            return;
+        }
+
+        // Verificar permisos
+        if (!current_user_can('edit_posts')) {
+            wp_send_json_error(array('message' => __('No tienes permisos para realizar esta acción', 'acuarel-arm-cpt')));
+            return;
+        }
+
+        // Obtener datos
+        $categoria_id = intval($_POST['categoria_id']);
+        $categoria_nombre = sanitize_text_field($_POST['categoria_nombre']);
+        $categoria_descripcion = sanitize_textarea_field($_POST['categoria_descripcion']);
+
+        // Validar datos requeridos
+        if (empty($categoria_nombre)) {
+            wp_send_json_error(array('message' => __('El nombre de la categoría es obligatorio', 'acuarel-arm-cpt')));
+            return;
+        }
+
+        // Preparar datos del post
+        $post_data = array(
+            'post_title' => $categoria_nombre,
+            'post_content' => $categoria_descripcion,
+            'post_status' => 'publish',
+            'post_type' => 'arm-categorias'
+        );
+
+        if ($categoria_id > 0) {
+            // Editar categoría existente
+            $post_data['ID'] = $categoria_id;
+            $result = wp_update_post($post_data);
+            $action_text = __('actualizada', 'acuarel-arm-cpt');
+        } else {
+            // Crear nueva categoría
+            $result = wp_insert_post($post_data);
+            $action_text = __('creada', 'acuarel-arm-cpt');
+        }
+
+        if (is_wp_error($result)) {
+            wp_send_json_error(array('message' => $result->get_error_message()));
+            return;
+        }
+
+        if ($result) {
+            wp_send_json_success(array(
+                'message' => sprintf(__('Categoría %s correctamente', 'acuarel-arm-cpt'), $action_text),
+                'categoria_id' => $result
+            ));
+        } else {
+            wp_send_json_error(array('message' => __('Error al guardar la categoría', 'acuarel-arm-cpt')));
+        }
+    }
+
+    /**
+     * AJAX: Eliminar categoría
+     */
+    public function ajax_delete_categoria() {
+        // Verificar nonce
+        if (!check_ajax_referer('acuarel-arm-cpt-nonce', 'nonce', false)) {
+            wp_send_json_error(array('message' => __('Acceso no autorizado', 'acuarel-arm-cpt')));
+            return;
+        }
+
+        // Verificar permisos
+        if (!current_user_can('delete_posts')) {
+            wp_send_json_error(array('message' => __('No tienes permisos para realizar esta acción', 'acuarel-arm-cpt')));
+            return;
+        }
+
+        // Obtener ID de categoría
+        $categoria_id = intval($_POST['categoria_id']);
+
+        if ($categoria_id <= 0) {
+            wp_send_json_error(array('message' => __('ID de categoría inválido', 'acuarel-arm-cpt')));
+            return;
+        }
+
+        // Verificar si la categoría tiene productos asociados
+        $productos = get_posts(array(
+            'post_type' => 'arm-productos',
+            'posts_per_page' => 1,
+            'post_status' => 'any',
+            'meta_query' => array(
+                array(
+                    'key' => '_acuarel_producto_categoria',
+                    'value' => $categoria_id,
+                    'compare' => '='
+                )
+            )
+        ));
+
+        if (!empty($productos)) {
+            wp_send_json_error(array('message' => __('No se puede eliminar la categoría porque tiene productos asociados', 'acuarel-arm-cpt')));
+            return;
+        }
+
+        // Eliminar categoría
+        $result = wp_delete_post($categoria_id, true);
+
+        if ($result) {
+            wp_send_json_success(array('message' => __('Categoría eliminada correctamente', 'acuarel-arm-cpt')));
+        } else {
+            wp_send_json_error(array('message' => __('Error al eliminar la categoría', 'acuarel-arm-cpt')));
         }
     }
 }

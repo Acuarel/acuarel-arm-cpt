@@ -958,3 +958,195 @@ input[type="number"][step] {
     font-weight: bold !important;
     font-size: 14px !important;
 }
+
+/* ===============================================
+   MODAL PARA EDICION DE CATEGORIAS
+   =============================================== */
+
+/* Overlay del modal */
+.acuarel-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999999;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.acuarel-modal-overlay.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+}
+
+/* Modal container */
+.acuarel-modal {
+    background: #fff;
+    border-radius: var(--acuarel-radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: scale(0.8);
+    transition: transform 0.3s ease;
+    position: relative;
+}
+
+.acuarel-modal-overlay.show .acuarel-modal {
+    transform: scale(1);
+}
+
+/* Header del modal */
+.acuarel-modal-header {
+    background: linear-gradient(135deg, var(--acuarel-primary) 0%, var(--acuarel-primary-hover) 100%);
+    color: white;
+    padding: 20px;
+    border-radius: var(--acuarel-radius) var(--acuarel-radius) 0 0;
+    position: relative;
+}
+
+.acuarel-modal-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.acuarel-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background-color 0.2s ease;
+}
+
+.acuarel-modal-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Cuerpo del modal */
+.acuarel-modal-body {
+    padding: 20px;
+}
+
+.acuarel-modal-field {
+    margin-bottom: 20px;
+}
+
+.acuarel-modal-field:last-child {
+    margin-bottom: 0;
+}
+
+.acuarel-modal-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--acuarel-secondary);
+}
+
+.acuarel-modal-input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--acuarel-border);
+    border-radius: var(--acuarel-radius);
+    font-size: 14px;
+    transition: border-color 0.2s ease;
+    box-sizing: border-box;
+}
+
+.acuarel-modal-input:focus {
+    outline: none;
+    border-color: var(--acuarel-primary);
+    box-shadow: 0 0 0 2px rgba(34, 113, 177, 0.1);
+}
+
+.acuarel-modal-textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Footer del modal */
+.acuarel-modal-footer {
+    padding: 20px;
+    border-top: 1px solid var(--acuarel-border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.acuarel-modal-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--acuarel-radius);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.acuarel-modal-btn-primary {
+    background: var(--acuarel-primary);
+    color: white;
+}
+
+.acuarel-modal-btn-primary:hover {
+    background: var(--acuarel-primary-hover);
+}
+
+.acuarel-modal-btn-secondary {
+    background: var(--acuarel-border);
+    color: var(--acuarel-secondary);
+}
+
+.acuarel-modal-btn-secondary:hover {
+    background: #b0b3b7;
+}
+
+/* Estados de carga del modal */
+.acuarel-modal.loading .acuarel-modal-body {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.acuarel-modal.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--acuarel-primary);
+    border-radius: 50%;
+    animation: acuarel-spin 1s linear infinite;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .acuarel-modal {
+        width: 95%;
+        margin: 20px;
+    }
+    
+    .acuarel-modal-header,
+    .acuarel-modal-body,
+    .acuarel-modal-footer {
+        padding: 15px;
+    }
+}
