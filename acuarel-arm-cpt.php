@@ -2,13 +2,13 @@
 /*
 Plugin Name: AMR Acuarel Menu CPT para Restaurante
 Plugin URI: https://acuarel.es
-Description: Plugin completo para gestión de menús de restaurante usando Custom Post Types con soporte Polylang
+Description: Plugin WordPress para gestión de menús de restaurante usando Custom Post Types y soporte Polylang
 Version: 1.0.0
 Author: Acuarel
 Author URI: https://acuarel.es
 Text Domain: acuarel-arm-cpt
 Domain Path: /languages
-License: GPL v2 or later
+License: GPL v3.0 or later
 */
 
 namespace AcuarelArmCpt;
