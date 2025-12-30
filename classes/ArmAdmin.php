@@ -15,28 +15,31 @@ class ArmAdmin {
     private function __construct() {
         // Modificar el menú de administración
         add_action('admin_menu', array($this, 'modify_admin_menu'));
-        add_action('admin_menu', array($this, 'remove_unwanted_menus'), 999); // Prioridad alta para ejecutar después
-        add_action('current_screen', array($this, 'redirect_to_integrated_view'));
-        add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_scripts'));
-        add_action('wp_ajax_acuarel_arm_cpt_ajax', array($this, 'handle_ajax'));
-        add_action('wp_ajax_acuarel_save_categoria', array($this, 'ajax_save_categoria'));
-        add_action('wp_ajax_acuarel_delete_categoria', array($this, 'ajax_delete_categoria'));
 
+        // add_action('admin_menu', array($this, 'remove_unwanted_menus'), 999); // Prioridad alta para ejecutar después
+        add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_scripts'));
+
+        
         // Personalizar las páginas de listado
         add_filter('views_edit-arm-categorias', array($this, 'add_categorias_views'));
         add_filter('views_edit-arm-productos', array($this, 'add_productos_views'));
-
+        
         // Añadir botones personalizados
         add_action('manage_posts_extra_tablenav', array($this, 'add_extra_tablenav'));
-
+        
         // Modificar query de productos para mostrar por categoría
         add_action('pre_get_posts', array($this, 'modify_productos_query'));
-
+        
         // Añadir filtros personalizados
         add_action('restrict_manage_posts', array($this, 'add_admin_filters'));
+       
+        // ajax
 
+        add_action('wp_ajax_acuarel_arm_cpt_ajax', array($this, 'handle_ajax'));
+        // add_action('wp_ajax_acuarel_save_categoria', array($this, 'ajax_save_categoria'));
+        // add_action('wp_ajax_acuarel_delete_categoria', array($this, 'ajax_delete_categoria'));
         // Drag and drop para ordenación
-        add_action('wp_ajax_acuarel_cpt_update_order', array($this, 'ajax_update_order'));
+        // add_action('wp_ajax_acuarel_cpt_update_order', array($this, 'ajax_update_order'));
 
         // Hook para limpiar archivos de exportación
         add_action('acuarel_arm_cpt_delete_export_file', array($this, 'delete_export_file'));
@@ -46,25 +49,50 @@ class ArmAdmin {
      * Modificar menú de administración
      */
     public function modify_admin_menu() {
+        // añadir menu para el menú del día
+        add_menu_page(
+            __('Acuarel ARM CPT', 'acuarel-arm-cpt'),
+            __('Acuarel ARM CPT', 'acuarel-arm-cpt'),
+            'manage_options',
+            'acuarel-arm-cpt-main', // menu_slug
+           [$this, 'integrated_view_page'],
+            'dashicons-food',
+            10
+        );
+
+        /*
+            Para evitar que salga repetido nombre de plugins como opcion máis
+            (http://www.linuxhispano.net/2013/02/08/prevenir-enlace-duplicado-cuando-usas-add_menu_page-en-wordpress/)
+        */
+        $nhoca = add_submenu_page(
+            'acuarel-arm-cpt-main', // debe coincidri con slug de arriba
+            '', // Page Title
+            '', // Menu Title
+            'manage_options', // capability
+            'acuarel-arm-cpt-main',
+            '',
+            0
+        );
         // Añadir "Gestión de Menú" como primera opción
         add_submenu_page(
-            'edit.php?post_type=arm-categorias',
+            'acuarel-arm-cpt-main',
             __('Gestión de Menú', 'acuarel-arm-cpt'),
             __('Gestión de Menú', 'acuarel-arm-cpt'),
             'manage_options',
-            'acuarel-arm-cpt-integrated',
-            array($this, 'integrated_view_page'),
-            0 // Posición 0 para que aparezca primero
+            'acuarel-arm-cpt-gestion',
+            [$this, 'integrated_view_page'],
+            1 // Posición 0 para que aparezca primero
         );
 
         // Añadir Configuración
         add_submenu_page(
-            'edit.php?post_type=arm-categorias',
+            'acuarel-arm-cpt-main',
             __('Configuración', 'acuarel-arm-cpt'),
             __('Configuración', 'acuarel-arm-cpt'),
             'manage_options',
             'acuarel-arm-cpt-settings',
-            array($this, 'settings_page')
+            [$this, 'settings_page'],
+            10
         );
     }
 
@@ -73,58 +101,28 @@ class ArmAdmin {
      */
     public function remove_unwanted_menus() {
         // Remover submenús no deseados del menú principal de categorías
-        remove_submenu_page('edit.php?post_type=arm-categorias', 'post-new.php?post_type=arm-categorias');
-        remove_submenu_page('edit.php?post_type=arm-categorias', 'edit.php?post_type=arm-productos');
-        remove_submenu_page('edit.php?post_type=arm-categorias', 'edit.php?post_type=arm-categorias');
-
+        //remove_submenu_page('edit.php?post_type=arm-categorias', 'post-new.php?post_type=arm-categorias');
+        // remove_submenu_page('edit.php?post_type=arm-categorias', 'edit.php?post_type=arm-productos');
+        // remove_submenu_page('edit.php?post_type=arm-categorias', 'edit.php?post_type=arm-categorias');
         // Remover completamente el menú de productos si existe
-        remove_menu_page('edit.php?post_type=arm-productos');
+        //remove_menu_page('edit.php?post_type=arm-productos');
 
-        // Remover la opción "Categorías" del submenú
-        global $submenu;
-        if (isset($submenu['edit.php?post_type=arm-categorias'])) {
-            foreach ($submenu['edit.php?post_type=arm-categorias'] as $key => $item) {
-                // Remover el elemento "All Categories" / "Categorías"
-                if ($item[2] == 'edit.php?post_type=arm-categorias') {
-                    unset($submenu['edit.php?post_type=arm-categorias'][$key]);
-                    break;
-                }
-            }
-        }
-    }
 
-    /**
-     * Redirigir a la gestión de menú cuando se accede a las páginas restringidas
-     */
-    public function redirect_to_integrated_view() {
-        $screen = get_current_screen();
-
-        // Redirigir si se accede directamente a la lista de categorías o productos
-        if ($screen && (
-            $screen->id === 'edit-arm-categorias' ||
-            $screen->id === 'edit-arm-productos' ||
-            $screen->id === 'arm-categorias' ||
-            $screen->id === 'arm-productos'
-        )) {
-            // Solo redirigir si no estamos ya en la página de gestión de menú
-            if (!isset($_GET['page']) || $_GET['page'] !== 'acuarel-arm-cpt-integrated') {
-                wp_redirect(admin_url('admin.php?page=acuarel-arm-cpt-integrated'));
-                exit;
-            }
-        }
     }
 
     /**
      * Encolar scripts y estilos
      */
     public function enqueue_admin_scripts($hook) {
+        // var_Dump($hook);
         $valid_hooks = array(
             'edit.php',
             'post.php',
             'post-new.php',
-            'acuarel-menu-restaurante_page_acuarel-arm-cpt-menu-dia',
-            'acuarel-menu-restaurante_page_acuarel-arm-cpt-settings',
-            'acuarel-menu-restaurante_page_acuarel-arm-cpt-integrated'
+            'acuarel-arm-cpt_page_acuarel-arm-cpt-gestion',
+            // 'acuarel-menu-restaurante_page_acuarel-arm-cpt-menu-dia',
+            'acuarel-arm-cpt_page_acuarel-arm-cpt-settings',
+            // 'acuarel-menu-restaurante_page_acuarel-arm-cpt-integrated'
         );
 
         $valid_post_types = array('arm-categorias', 'arm-productos', 'arm-alergenos');
@@ -266,9 +264,9 @@ class ArmAdmin {
                 <?php wp_nonce_field('acuarel_arm_cpt_settings'); ?>
 
                 <!-- Configuración General -->
-                <div class="postbox configuracion-plugin" style="margin-top: 20px;">
+                <div class="postbox acuarel-arm-config configuracion-plugin" style="margin-top: 20px;">
                     <div class="postbox-header">
-                        <h2 class="hndle"><?php _e('Configuración General', 'acuarel-arm-cpt'); ?></h2>
+                        <h2 ><?php _e('Configuración General', 'acuarel-arm-cpt'); ?></h2>
                     </div>
                     <div class="inside">
                         <table class="form-table">
@@ -306,9 +304,9 @@ class ArmAdmin {
             </form>
 
             <!-- Sección de Exportación e Importación -->
-            <div class="postbox export-import" style="margin-top: 20px;">
+            <div class="postbox acuarel-arm-config  export-import" style="margin-top: 20px;">
                 <div class="postbox-header">
-                    <h2 class="hndle"><?php _e('Exportación e Importación de Datos', 'acuarel-arm-cpt'); ?></h2>
+                    <h2 ><?php _e('Exportación e Importación de Datos', 'acuarel-arm-cpt'); ?></h2>
                 </div>
                 <div class="inside">
                     <div class="acuarel-arm-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
@@ -429,7 +427,7 @@ class ArmAdmin {
             <!-- Zona Peligrosa -->
             <div class="postbox zona-peligrosa" style="margin-top: 20px; border-color: #dc3232;">
                 <div class="postbox-header" style="background-color: #dc3232;">
-                    <h2 class="hndle" style="color: white;"><?php _e('⚠️ Zona Peligrosa', 'acuarel-arm-cpt'); ?></h2>
+                    <h2  style="color: white;"><?php _e('⚠️ Zona Peligrosa', 'acuarel-arm-cpt'); ?></h2>
                 </div>
                 <div class="inside">
                     <p class="description" style="color: #dc3232; font-weight: bold;">
@@ -500,19 +498,22 @@ class ArmAdmin {
                 ?>
                     <div class="categoria-item" data-categoria-id="<?php echo $categoria->ID; ?>">
                         <h3 class="categoria-header">
+                            <span class="ui-sortable-handler" title="<?php _e('Arrastrar para reordenar', 'acuarel-arm-cpt'); ?>"></span>
                             <span class="categoria-title"><?php echo esc_html($categoria->post_title); ?></span>
                             <div class="categoria-actions">
                                 <button type="button" class="button button-small editar-categoria-btn"
                                         data-id="<?php echo $categoria->ID; ?>"
                                         data-nombre="<?php echo esc_attr($categoria->post_title); ?>"
                                         data-descripcion="<?php echo esc_attr($categoria->post_content); ?>"
+                                        data-precio1-titulo="<?php echo esc_attr(get_post_meta($categoria->ID, '_acuarel_categoria_precio1_titulo', true)); ?>"
+                                        data-precio2-titulo="<?php echo esc_attr(get_post_meta($categoria->ID, '_acuarel_categoria_precio2_titulo', true)); ?>"
                                         title="<?php _e('Editar', 'acuarel-arm-cpt'); ?>">✏️</button>
                                 <button type="button" class="button button-small eliminar-categoria-btn"
                                         data-id="<?php echo $categoria->ID; ?>"
                                         data-nombre="<?php echo esc_attr($categoria->post_title); ?>"
                                         title="<?php _e('Eliminar', 'acuarel-arm-cpt'); ?>">🗑️</button>
                             </div>
-                            <span class="ui-sortable-handler" title="<?php _e('Arrastrar para reordenar', 'acuarel-arm-cpt'); ?>"></span>
+
                         </h3>
                         <div class="categoria-content">
                             <div class="productos-section">
@@ -593,6 +594,20 @@ class ArmAdmin {
                             </label>
                             <textarea id="categoria-descripcion" name="categoria_descripcion" class="acuarel-modal-input acuarel-modal-textarea"></textarea>
                         </div>
+                        <div class="acuarel-modal-field">
+                            <label class="acuarel-modal-label" for="categoria-precio1-titulo">
+                                <?php _e('Título Precio 1', 'acuarel-arm-cpt'); ?>
+                            </label>
+                            <input type="text" id="categoria-precio1-titulo" name="categoria_precio1_titulo" class="acuarel-modal-input" placeholder="<?php esc_attr_e('Ej: Ración, Grande, etc.', 'acuarel-arm-cpt'); ?>">
+                            <p class="description"><?php _e('Dejar vacío si no se usa', 'acuarel-arm-cpt'); ?></p>
+                        </div>
+                        <div class="acuarel-modal-field">
+                            <label class="acuarel-modal-label" for="categoria-precio2-titulo">
+                                <?php _e('Título Precio 2', 'acuarel-arm-cpt'); ?>
+                            </label>
+                            <input type="text" id="categoria-precio2-titulo" name="categoria_precio2_titulo" class="acuarel-modal-input" placeholder="<?php esc_attr_e('Ej: Media, Pequeña, etc.', 'acuarel-arm-cpt'); ?>">
+                            <p class="description"><?php _e('Dejar vacío si no se usa', 'acuarel-arm-cpt'); ?></p>
+                        </div>
                     </form>
                 </div>
                 <div class="acuarel-modal-footer">
@@ -661,20 +676,42 @@ class ArmAdmin {
      * Manejar peticiones AJAX
      */
     public function handle_ajax() {
-        check_ajax_referer('acuarel_arm_cpt_nonce', 'nonce');
+        // check_ajax_referer('acuarel_arm_cpt_nonce', 'nonce');
+        // Sintaxis: check_ajax_referer($action, $query_arg, $die)
+        if ( ! check_ajax_referer( 'acuarel_arm_cpt_nonce', 'nonce', false ) ) {
+            wp_send_json_error( array(
+                'message' => __('¡Error! Tu sesión ha caducado o el envío no es válido.', 'acuarel-arm-cpt')
+            ), 403 );
+        }
 
         $action = sanitize_text_field($_POST['sub_action']);
 
         switch ($action) {
-            case 'save_settings':
-                $this->ajax_save_settings();
+            case 'save_categoria':
+                $this->ajax_save_categoria();
                 break;
+            case 'delete_categoria':
+                $this->delete_categoria();
+                break;
+
+            case 'update_categoria_order':
+            case 'update_producto_order':
+                $this->update_order();
+                break;
+
+                
+            case 'save_settings':
+                $this->save_settings();
+                break;
+
             case 'export_data':
                 $this->ajax_export_data();
                 break;
+
             case 'import_data':
                 $this->ajax_import_data();
                 break;
+
             case 'reset_data':
                 $this->ajax_reset_data();
                 break;
@@ -686,7 +723,7 @@ class ArmAdmin {
         wp_die();
     }
 
-    private function ajax_save_settings() {
+    private function save_settings() {
         if (!current_user_can('manage_options')) {
             wp_send_json_error('No tienes permisos para realizar esta acción.');
         }
@@ -919,9 +956,9 @@ class ArmAdmin {
         delete_option('acuarel_arm_cpt_menu_dia');
     }
 
-    public function ajax_update_order() {
-        check_ajax_referer('acuarel_arm_cpt_nonce', 'nonce');
-
+    // ordenar categorias ou productos (esto sempre que de momento, o 1 producto so pode estar nunha cateoría)
+    public function update_order() {
+        
         if (!current_user_can('manage_options')) {
             wp_send_json_error('No tienes permisos.');
         }
@@ -1171,11 +1208,7 @@ class ArmAdmin {
      * AJAX: Guardar categoría (crear/editar)
      */
     public function ajax_save_categoria() {
-        // Verificar nonce
-        if (!check_ajax_referer('acuarel-arm-cpt-nonce', 'nonce', false)) {
-            wp_send_json_error(array('message' => __('Acceso no autorizado', 'acuarel-arm-cpt')));
-            return;
-        }
+
 
         // Verificar permisos
         if (!current_user_can('edit_posts')) {
@@ -1187,6 +1220,8 @@ class ArmAdmin {
         $categoria_id = intval($_POST['categoria_id']);
         $categoria_nombre = sanitize_text_field($_POST['categoria_nombre']);
         $categoria_descripcion = sanitize_textarea_field($_POST['categoria_descripcion']);
+        $precio1_titulo = isset($_POST['categoria_precio1_titulo']) ? sanitize_text_field($_POST['categoria_precio1_titulo']) : '';
+        $precio2_titulo = isset($_POST['categoria_precio2_titulo']) ? sanitize_text_field($_POST['categoria_precio2_titulo']) : '';
 
         // Validar datos requeridos
         if (empty($categoria_nombre)) {
@@ -1219,6 +1254,10 @@ class ArmAdmin {
         }
 
         if ($result) {
+            // Guardar meta campos
+            update_post_meta($result, '_acuarel_categoria_precio1_titulo', $precio1_titulo);
+            update_post_meta($result, '_acuarel_categoria_precio2_titulo', $precio2_titulo);
+
             wp_send_json_success(array(
                 'message' => sprintf(__('Categoría %s correctamente', 'acuarel-arm-cpt'), $action_text),
                 'categoria_id' => $result
@@ -1231,13 +1270,8 @@ class ArmAdmin {
     /**
      * AJAX: Eliminar categoría
      */
-    public function ajax_delete_categoria() {
-        // Verificar nonce
-        if (!check_ajax_referer('acuarel-arm-cpt-nonce', 'nonce', false)) {
-            wp_send_json_error(array('message' => __('Acceso no autorizado', 'acuarel-arm-cpt')));
-            return;
-        }
-
+    public function delete_categoria() {
+        
         // Verificar permisos
         if (!current_user_can('delete_posts')) {
             wp_send_json_error(array('message' => __('No tienes permisos para realizar esta acción', 'acuarel-arm-cpt')));

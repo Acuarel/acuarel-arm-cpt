@@ -44,55 +44,57 @@
              */
             initCategoriaModal: function() {
                 const self = this;
-                
+
                 // Manejar click en botones de editar
                 $(document).on('click', '.editar-categoria-btn', function(e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    
+
                     const categoriaId = $(this).data('id');
                     const categoriaNombre = $(this).data('nombre');
                     const categoriaDescripcion = $(this).data('descripcion') || '';
-                    
-                    self.openCategoriaModal(categoriaId, categoriaNombre, categoriaDescripcion);
+                    const precio1Titulo = $(this).data('precio1-titulo') || '';
+                    const precio2Titulo = $(this).data('precio2-titulo') || '';
+
+                    self.openCategoriaModal(categoriaId, categoriaNombre, categoriaDescripcion, precio1Titulo, precio2Titulo);
                 });
-                
+
                 // Manejar click en botón de nueva categoría
                 $(document).on('click', '.nueva-categoria-btn', function(e) {
                     e.preventDefault();
                     self.openCategoriaModal();
                 });
-                
+
                 // Manejar click en botones de eliminar
                 $(document).on('click', '.eliminar-categoria-btn', function(e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    
+
                     const categoriaId = $(this).data('id');
                     const categoriaNombre = $(this).data('nombre');
-                    
+
                     if (confirm(`¿Estás seguro de que quieres eliminar la categoría "${categoriaNombre}"?`)) {
                         self.deleteCategoriaAjax(categoriaId);
                     }
                 });
-                
+
                 // Cerrar modal
                 $(document).on('click', '.acuarel-modal-close, #modal-cancel', function() {
                     self.closeCategoriaModal();
                 });
-                
+
                 // Cerrar modal al hacer click en el overlay
                 $(document).on('click', '.acuarel-modal-overlay', function(e) {
                     if (e.target === this) {
                         self.closeCategoriaModal();
                     }
                 });
-                
+
                 // Manejar envío del formulario
                 $(document).on('click', '#modal-save', function() {
                     self.saveCategoriaModal();
                 });
-                
+
                 // Prevenir envío del formulario con Enter
                 $(document).on('submit', '#categoria-form', function(e) {
                     e.preventDefault();
@@ -103,25 +105,27 @@
             /**
              * Abrir modal de categoría
              */
-            openCategoriaModal: function(id = null, nombre = '', descripcion = '') {
+            openCategoriaModal: function(id = null, nombre = '', descripcion = '', precio1Titulo = '', precio2Titulo = '') {
                 const $modal = $('#categoria-modal');
                 const $title = $('.acuarel-modal-title');
-                
+
                 // Configurar título
                 if (id) {
                     $title.text('Editar Categoría');
                 } else {
                     $title.text('Nueva Categoría');
                 }
-                
+
                 // Llenar campos
                 $('#categoria-id').val(id || '');
                 $('#categoria-nombre').val(nombre);
                 $('#categoria-descripcion').val(descripcion);
-                
+                $('#categoria-precio1-titulo').val(precio1Titulo);
+                $('#categoria-precio2-titulo').val(precio2Titulo);
+
                 // Mostrar modal
                 $modal.addClass('show');
-                
+
                 // Focus en el primer campo
                 setTimeout(() => {
                     $('#categoria-nombre').focus();
@@ -134,7 +138,7 @@
             closeCategoriaModal: function() {
                 const $modal = $('#categoria-modal');
                 $modal.removeClass('show');
-                
+
                 // Limpiar formulario
                 setTimeout(() => {
                     $('#categoria-form')[0].reset();
@@ -149,41 +153,46 @@
                 const self = this;
                 const $modal = $('#categoria-modal .acuarel-modal');
                 const $form = $('#categoria-form');
-                
+
                 // Validar formulario
                 const nombre = $('#categoria-nombre').val().trim();
                 if (!nombre) {
-                    self.showGrowlNotification('error', 'Error', 'El nombre de la categoría es obligatorio');
+                    self.showGrowl('error', 'Error', 'El nombre de la categoría es obligatorio');
                     $('#categoria-nombre').focus();
                     return;
                 }
-                
+
                 // Preparar datos
                 const data = {
-                    action: 'acuarel_save_categoria',
-                    nonce: acuarel_arm_admin.nonce,
+                    action: 'acuarel_arm_cpt_ajax',
+                    sub_action: 'save_categoria',
+                    nonce: acuarel_arm_cpt_ajax.nonce,
                     categoria_id: $('#categoria-id').val(),
                     categoria_nombre: nombre,
-                    categoria_descripcion: $('#categoria-descripcion').val()
+                    categoria_descripcion: $('#categoria-descripcion').val(),
+                    categoria_precio1_titulo: $('#categoria-precio1-titulo').val(),
+                    categoria_precio2_titulo: $('#categoria-precio2-titulo').val()
                 };
-                
+
                 // Mostrar estado de carga
                 $modal.addClass('loading');
-                
+
                 // Hacer llamada AJAX
                 self.cargaAjax(data, null, null, function(response) {
                     $modal.removeClass('loading');
-                    
+
                     if (response.success) {
-                        self.showGrowlNotification('success', 'Éxito', response.data.message);
+                        self.showGrowl('success', 'Éxito', response.data.message);
                         self.closeCategoriaModal();
-                        
+                        // Habrái que actualizar los valores:
+                        console.log(response);
+                        // todo
                         // Recargar la página para mostrar cambios
-                        setTimeout(() => {
-                            location.reload();
-                        }, 1000);
+                        // setTimeout(() => {
+                        //     location.reload();
+                        // }, 1000);
                     } else {
-                        self.showGrowlNotification('error', 'Error', response.data.message || 'Error al guardar la categoría');
+                        self.showGrowl('error', 'Error', response.data.message || 'Error al guardar la categoría');
                     }
                 });
             },
@@ -193,25 +202,26 @@
              */
             deleteCategoriaAjax: function(categoriaId) {
                 const self = this;
-                
+
                 // Preparar datos
                 const data = {
-                    action: 'acuarel_delete_categoria',
-                    nonce: acuarel_arm_admin.nonce,
+                    action: 'acuarel_arm_cpt_ajax',
+                    sub_action: 'delete_categoria',
+                    nonce: acuarel_arm_cpt_ajax.nonce,
                     categoria_id: categoriaId
                 };
-                
+
                 // Hacer llamada AJAX
                 self.cargaAjax(data, null, null, function(response) {
                     if (response.success) {
-                        self.showGrowlNotification('success', 'Éxito', response.data.message);
-                        
-                        // Recargar la página para mostrar cambios
+                        self.showGrowl('success', 'Éxito', response.data.message);
+
+                        // Recargar la página para mostrar  cambios
                         setTimeout(() => {
                             location.reload();
                         }, 1000);
                     } else {
-                        self.showGrowlNotification('error', 'Error', response.data.message || 'Error al eliminar la categoría');
+                        self.showGrowl('error', 'Error', response.data.message || 'Error al eliminar la categoría');
                     }
                 });
             },
@@ -303,11 +313,11 @@
         setLoadingStatus: function($postbox, isLoading) {
             // Convertir $postbox a jQuery si es string
             const $postboxElement = typeof $postbox === 'string' ? $($postbox) : $postbox;
-            
+
             if (!$postboxElement || !$postboxElement.length) {
                 return;
             }
-            
+
             if (isLoading) {
                 $postboxElement.addClass('is-loading');
             } else {
@@ -409,15 +419,15 @@
                 if ($('#categorias-accordion').hasClass('ui-accordion')) {
                     $('#categorias-accordion').accordion('destroy');
                 }
-                
+
                 // Accordion personalizado simple
                 this.setupCustomAccordion();
-                
+
                 // Inicializar sortable después del accordion
                 setTimeout(function() {
                     AcuarelARMCPT.initSortable();
                 }, 100);
-                
+
                 console.log('Custom Accordion initialized');
             }
         },
@@ -428,18 +438,18 @@
         setupCustomAccordion: function() {
             // Ocultar todo el contenido inicialmente
             $('.categoria-content').hide();
-            
+
             // Manejar clicks en headers
             $(document).off('click.accordion').on('click.accordion', '.categoria-header', function(e) {
                 // Si el click fue en botones o handler, ignorar
                 if ($(e.target).closest('.categoria-actions, .ui-sortable-handler').length) {
                     return;
                 }
-                
+
                 const $header = $(this);
                 const $content = $header.next('.categoria-content');
                 const $item = $header.parent('.categoria-item');
-                
+
                 // Toggle del contenido
                 if ($content.is(':visible')) {
                     $content.slideUp(300);
@@ -449,7 +459,7 @@
                     $header.addClass('ui-state-active');
                 }
             });
-            
+
             // Prevenir clicks en botones y handler
             $(document).off('click.buttons').on('click.buttons', '.categoria-actions, .categoria-actions *, .ui-sortable-handler', function(e) {
                 e.stopPropagation();
@@ -466,7 +476,7 @@
                 if ($('#categorias-accordion').hasClass('ui-sortable')) {
                     $('#categorias-accordion').sortable('destroy');
                 }
-                
+
                 $('#categorias-accordion').sortable({
                     items: '.categoria-item',
                     handle: '.ui-sortable-handler',
@@ -486,7 +496,7 @@
                         AcuarelARMCPT.updateOrder('arm-categorias');
                     }
                 });
-                
+
                 console.log('Category sortable initialized');
             }
 
@@ -540,17 +550,28 @@
          * Actualizar orden via AJAX
          */
         updateOrder: function(postType) {
-            var orders = {};
-            var selector = postType === 'arm-categorias' ?
-                '.categoria-item' : '.producto-item';
-            var dataAttribute = postType === 'arm-categorias' ? 'categoria-id' : 'producto-id';
 
+            let orders = {};
+            let selector, dataAttribute, ajax_sub_action;
+            switch (postType) {
+                case 'arm-categorias':
+                    selector = '.categoria-item';
+                    dataAttribute = 'categoria-id';
+                    ajax_sub_action = 'update_categoria_order';
+                    break;
+                case 'arm-productos':
+                    selector = '.producto-item';
+                    dataAttribute = 'producto-id';
+                    ajax_sub_action = 'update_producto_order';
+                break;
+            }
+            
             console.log('Updating order for:', postType);
             console.log('Using selector:', selector);
             console.log('Looking for data attribute:', dataAttribute);
 
             $(selector).each(function(index) {
-                var postId = $(this).data(dataAttribute);
+                let  postId = $(this).data(dataAttribute);
                 console.log('Element', index, 'has ID:', postId);
                 if (postId) {
                     orders[postId] = index + 1;
@@ -566,7 +587,8 @@
 
             this.cargaAjax(
                 {
-                    action: 'acuarel_cpt_update_order',
+                    action: 'acuarel_arm_cpt_ajax',
+                    sub_action: ajax_sub_action,
                     orders: orders,
                     post_type: postType
                 },
@@ -635,7 +657,7 @@
             var $form = $('#settings-form');
             var $btn = $('#save-settings-btn');
             var keepDataValue = $form.find('input[name="keep_data_on_uninstall"]').is(':checked') ? 1 : 0;
-            
+
             console.log('Saving settings - keep_data_on_uninstall:', keepDataValue);
 
             this.cargaAjax(

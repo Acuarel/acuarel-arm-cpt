@@ -34,11 +34,12 @@ class ArmPostTypes {
         // Hacer columnas ordenables
         add_filter('manage_edit-arm-categorias_sortable_columns', array($this, 'categorias_sortable_columns'));
         add_filter('manage_edit-arm-productos_sortable_columns', array($this, 'productos_sortable_columns'));
+       
 
         // Modificar queries para ordenación
         add_action('pre_get_posts', array($this, 'modify_admin_queries'));
     }
-
+   
     /**
      * Registrar los Custom Post Types
      */
@@ -60,11 +61,11 @@ class ArmPostTypes {
             ),
             'public' => false,
             'show_ui' => true,
-            'show_in_menu' => true,
+            'show_in_menu' => false,
             'show_in_nav_menus' => false,
             'show_in_admin_bar' => true,
             'menu_position' => 30,
-            'menu_icon' => 'dashicons-food',
+            // 'menu_icon' => 'dashicons-food',
             'capability_type' => 'post',
             'capabilities' => array(
                 'edit_post' => 'manage_options',
@@ -106,7 +107,7 @@ class ArmPostTypes {
             ),
             'public' => false,
             'show_ui' => true,
-            'show_in_menu' => 'edit.php?post_type=arm-categorias',
+            'show_in_menu' => 'acuarel-arm-cpt-main', // Para que caiga dentro de Categorías
             'show_in_nav_menus' => false,
             'show_in_admin_bar' => true,
             'capability_type' => 'post',
@@ -148,9 +149,9 @@ class ArmPostTypes {
                 'not_found_in_trash' => __('No hay alérgenos en la papelera', 'acuarel-arm-cpt'),
                 'menu_name' => __('Alérgenos', 'acuarel-arm-cpt')
             ),
-            'public' => false,
+             'public' => false,
             'show_ui' => true,
-            'show_in_menu' => 'edit.php?post_type=arm-categorias',
+            'show_in_menu' => 'acuarel-arm-cpt-main', // Para que caiga dentro de Categorías
             'show_in_nav_menus' => false,
             'show_in_admin_bar' => true,
             'capability_type' => 'post',

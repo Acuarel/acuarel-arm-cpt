@@ -54,16 +54,20 @@ class AcuarelARM_CPT_Main {
         $this->check_polylang_compatibility();
 
                 // Incluir clases principales
-        $this->includes();
-
+        
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            require_once ACUAREL_ARM_CPT_PLUGIN_DIR . 'tests.php';
+        }
         // Inicializar componentes
         ArmPostTypes::getInstance();
-        // ArmAdmin::getInstance();
-        // ArmShortcodes::getInstance();
+        ArmAdmin::getInstance();
+        ArmShortcodes::getInstance();
 
         // Hook para actualizar versión si es necesario
         add_action('init', array($this, 'check_version'));
     }
+
+    
 
     /**
      * Verificar compatibilidad con Polylang
