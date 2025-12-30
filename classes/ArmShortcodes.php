@@ -1,10 +1,11 @@
 <?php
+namespace AcuarelArmCpt;
 
-class AcuarelARM_CPT_Shortcodes {
+class ArmShortcodes {
 
     private static $instance = null;
 
-    public static function get_instance() {
+    public static function getInstance() {
         if (null === self::$instance) {
             self::$instance = new self();
         }
@@ -17,10 +18,10 @@ class AcuarelARM_CPT_Shortcodes {
         add_shortcode('acuarel_menu_dia', array($this, 'display_menu_dia'));
         add_shortcode('acuarel_categorias', array($this, 'display_categorias'));
         add_shortcode('acuarel_productos', array($this, 'display_productos'));
-        
+
         // Encolar assets para frontend
         add_action('wp_enqueue_scripts', array($this, 'enqueue_frontend_scripts'));
-        
+
         // AJAX para frontend
         add_action('wp_ajax_acuarel_arm_cpt_frontend_ajax', array($this, 'handle_frontend_ajax'));
         add_action('wp_ajax_nopriv_acuarel_arm_cpt_frontend_ajax', array($this, 'handle_frontend_ajax'));
@@ -32,7 +33,7 @@ class AcuarelARM_CPT_Shortcodes {
     public function enqueue_frontend_scripts() {
         // Solo cargar en páginas que contengan nuestros shortcodes
         global $post;
-        
+
         if (is_a($post, 'WP_Post') && has_shortcode($post->post_content, 'acuarel_menu')) {
             wp_enqueue_style(
                 'acuarel-arm-cpt-frontend',
@@ -133,7 +134,7 @@ class AcuarelARM_CPT_Shortcodes {
         ?>
         <div class="acuarel-menu-accordion">
             <?php foreach ($categorias as $categoria): ?>
-                <?php 
+                <?php
                 $productos = $this->get_productos_by_categoria($categoria->ID, $atts);
                 if (empty($productos)) continue;
                 ?>
@@ -159,12 +160,12 @@ class AcuarelARM_CPT_Shortcodes {
      */
     private function render_grid_menu($categorias, $atts) {
         $columnas = max(1, min(4, intval($atts['columnas'])));
-        
+
         ob_start();
         ?>
         <div class="acuarel-menu-grid" style="--columnas: <?php echo $columnas; ?>">
             <?php foreach ($categorias as $categoria): ?>
-                <?php 
+                <?php
                 $productos = $this->get_productos_by_categoria($categoria->ID, $atts);
                 if (empty($productos)) continue;
                 ?>
@@ -191,7 +192,7 @@ class AcuarelARM_CPT_Shortcodes {
         ?>
         <div class="acuarel-menu-lista">
             <?php foreach ($categorias as $categoria): ?>
-                <?php 
+                <?php
                 $productos = $this->get_productos_by_categoria($categoria->ID, $atts);
                 if (empty($productos)) continue;
                 ?>
@@ -251,7 +252,7 @@ class AcuarelARM_CPT_Shortcodes {
                 <div class="acuarel-producto-item">
                     <div class="producto-header">
                         <h4 class="producto-nombre"><?php echo esc_html($producto->post_title); ?></h4>
-                        
+
                         <?php if ($atts['mostrar_precios'] === 'true' && ($precio1 || $precio2)): ?>
                             <div class="producto-precios">
                                 <?php if ($precio1): ?>
@@ -262,7 +263,7 @@ class AcuarelARM_CPT_Shortcodes {
                                 <?php endif; ?>
                             </div>
                         <?php endif; ?>
-                        
+
                         <?php if ($atts['mostrar_alergenos'] === 'true' && !empty($alergenos_ids)): ?>
                             <div class="producto-alergenos">
                                 <?php foreach ($alergenos_ids as $alergeno_id): ?>
@@ -279,7 +280,7 @@ class AcuarelARM_CPT_Shortcodes {
                             </div>
                         <?php endif; ?>
                     </div>
-                    
+
                     <?php if ($atts['mostrar_descripcion'] === 'true' && !empty($producto->post_content)): ?>
                         <div class="producto-descripcion">
                             <?php echo wp_kses_post($producto->post_content); ?>
@@ -303,7 +304,7 @@ class AcuarelARM_CPT_Shortcodes {
         ), $atts, 'acuarel_menu_dia');
 
         $menu_dia = get_option('acuarel_arm_cpt_menu_dia', array());
-        
+
         if (empty($menu_dia['primeros']) && empty($menu_dia['segundos'])) {
             return '<div class="acuarel-menu-dia-error">' . __('El menú del día no está configurado.', 'acuarel-arm-cpt') . '</div>';
         }
@@ -314,13 +315,13 @@ class AcuarelARM_CPT_Shortcodes {
             <?php if ($atts['mostrar_titulo'] === 'true'): ?>
                 <h3 class="menu-dia-titulo"><?php echo esc_html($atts['titulo']); ?></h3>
             <?php endif; ?>
-            
+
             <div class="menu-dia-contenido">
                 <?php if (!empty($menu_dia['primeros'])): ?>
                     <div class="menu-dia-seccion">
                         <h4 class="seccion-titulo"><?php _e('Primeros Platos', 'acuarel-arm-cpt'); ?></h4>
                         <div class="seccion-lista">
-                            <?php 
+                            <?php
                             $primeros = explode("\n", $menu_dia['primeros']);
                             foreach ($primeros as $plato) {
                                 if (trim($plato)) {
@@ -336,7 +337,7 @@ class AcuarelARM_CPT_Shortcodes {
                     <div class="menu-dia-seccion">
                         <h4 class="seccion-titulo"><?php _e('Segundos Platos', 'acuarel-arm-cpt'); ?></h4>
                         <div class="seccion-lista">
-                            <?php 
+                            <?php
                             $segundos = explode("\n", $menu_dia['segundos']);
                             foreach ($segundos as $plato) {
                                 if (trim($plato)) {
@@ -391,7 +392,7 @@ class AcuarelARM_CPT_Shortcodes {
         }
 
         $columnas = max(1, min(4, intval($atts['columnas'])));
-        
+
         ob_start();
         ?>
         <div class="arm-categorias-container" data-estilo="<?php echo esc_attr($atts['estilo']); ?>" style="--columnas: <?php echo $columnas; ?>">
@@ -407,17 +408,17 @@ class AcuarelARM_CPT_Shortcodes {
                     <?php if ($atts['enlazar'] === 'true'): ?>
                         <a href="#" class="categoria-link" data-categoria-id="<?php echo $categoria->ID; ?>">
                     <?php endif; ?>
-                    
+
                     <h4 class="categoria-nombre"><?php echo esc_html($categoria->post_title); ?></h4>
-                    
+
                     <?php if ($atts['mostrar_descripcion'] === 'true' && !empty($categoria->post_content)): ?>
                         <p class="categoria-descripcion"><?php echo esc_html($categoria->post_content); ?></p>
                     <?php endif; ?>
-                    
+
                     <?php if ($atts['mostrar_contador'] === 'true'): ?>
                         <span class="categoria-contador"><?php printf(_n('%d producto', '%d productos', $productos_count, 'acuarel-arm-cpt'), $productos_count); ?></span>
                     <?php endif; ?>
-                    
+
                     <?php if ($atts['enlazar'] === 'true'): ?>
                         </a>
                     <?php endif; ?>
@@ -470,7 +471,7 @@ class AcuarelARM_CPT_Shortcodes {
             <?php if (!empty($categoria->post_content)): ?>
                 <p class="categoria-descripcion"><?php echo esc_html($categoria->post_content); ?></p>
             <?php endif; ?>
-            
+
             <?php echo $this->render_productos($productos, $atts); ?>
         </div>
         <?php
@@ -502,9 +503,9 @@ class AcuarelARM_CPT_Shortcodes {
      */
     private function ajax_load_categoria() {
         $categoria_id = intval($_POST['categoria_id']);
-        
+
         $productos = $this->get_productos_by_categoria($categoria_id);
-        
+
         if (empty($productos)) {
             wp_send_json_error(__('No hay productos en esta categoría.', 'acuarel-arm-cpt'));
         }
@@ -516,7 +517,7 @@ class AcuarelARM_CPT_Shortcodes {
         );
 
         $html = $this->render_productos($productos, $atts);
-        
+
         wp_send_json_success(array(
             'html' => $html,
             'count' => count($productos)

@@ -24,9 +24,9 @@ class AcuarelARM_CPT_Tests {
         // Test 1: Verificar que las clases principales existen
         $results['classes'] = array(
             'AcuarelARM_CPT_Main' => class_exists('AcuarelARM_CPT_Main'),
-            'AcuarelARM_CPT_PostTypes' => class_exists('AcuarelARM_CPT_PostTypes'),
-            'AcuarelARM_CPT_Admin' => class_exists('AcuarelARM_CPT_Admin'),
-            'AcuarelARM_CPT_Shortcodes' => class_exists('AcuarelARM_CPT_Shortcodes')
+            'ArmPostTypes' => class_exists('ArmPostTypes'),
+            'ArmAdmin' => class_exists('ArmAdmin'),
+            'ArmShortcodes' => class_exists('ArmShortcodes')
         );
 
         // Test 2: Verificar que los CPT están registrados

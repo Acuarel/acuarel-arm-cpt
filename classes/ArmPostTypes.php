@@ -1,10 +1,12 @@
 <?php
 
-class AcuarelARM_CPT_PostTypes {
+namespace AcuarelArmCpt;
+
+class ArmPostTypes {
 
     private static $instance = null;
 
-    public static function get_instance() {
+    public static function getInstance() {
         if (null === self::$instance) {
             self::$instance = new self();
         }

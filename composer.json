@@ -1,0 +1,22 @@
+{
+   "description": "Acuarel Restaurante menu con CPT",
+	"name": "acuarel/acuarelarmcpt",
+	"license": " GPLv3.0-or-later",
+	"authors": [
+		{
+			"name": "Daniel Prol 'Cancrexo'",
+			"email": "cancrexo@gmail.com",
+			"homepage": "https://cancrexo.com/",
+			"role": "Developer"
+		}
+	],
+
+    "require": {
+      "php": ">=8.3"
+    },
+    "autoload": {
+      "psr-4": {
+        "AcuarelArmCpt\\": "classes/"
+      }
+    }
+  }

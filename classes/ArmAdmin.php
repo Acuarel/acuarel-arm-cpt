@@ -1,10 +1,11 @@
 <?php
+namespace AcuarelArmCpt;
 
-class AcuarelARM_CPT_Admin {
+class ArmAdmin {
 
     private static $instance = null;
 
-    public static function get_instance() {
+    public static function getInstance() {
         if (null === self::$instance) {
             self::$instance = new self();
         }
@@ -20,23 +21,23 @@ class AcuarelARM_CPT_Admin {
         add_action('wp_ajax_acuarel_arm_cpt_ajax', array($this, 'handle_ajax'));
         add_action('wp_ajax_acuarel_save_categoria', array($this, 'ajax_save_categoria'));
         add_action('wp_ajax_acuarel_delete_categoria', array($this, 'ajax_delete_categoria'));
-        
+
         // Personalizar las páginas de listado
         add_filter('views_edit-arm-categorias', array($this, 'add_categorias_views'));
         add_filter('views_edit-arm-productos', array($this, 'add_productos_views'));
-        
+
         // Añadir botones personalizados
         add_action('manage_posts_extra_tablenav', array($this, 'add_extra_tablenav'));
-        
+
         // Modificar query de productos para mostrar por categoría
         add_action('pre_get_posts', array($this, 'modify_productos_query'));
-        
+
         // Añadir filtros personalizados
         add_action('restrict_manage_posts', array($this, 'add_admin_filters'));
-        
+
         // Drag and drop para ordenación
         add_action('wp_ajax_acuarel_cpt_update_order', array($this, 'ajax_update_order'));
-        
+
         // Hook para limpiar archivos de exportación
         add_action('acuarel_arm_cpt_delete_export_file', array($this, 'delete_export_file'));
     }
@@ -75,10 +76,10 @@ class AcuarelARM_CPT_Admin {
         remove_submenu_page('edit.php?post_type=arm-categorias', 'post-new.php?post_type=arm-categorias');
         remove_submenu_page('edit.php?post_type=arm-categorias', 'edit.php?post_type=arm-productos');
         remove_submenu_page('edit.php?post_type=arm-categorias', 'edit.php?post_type=arm-categorias');
-        
+
         // Remover completamente el menú de productos si existe
         remove_menu_page('edit.php?post_type=arm-productos');
-        
+
         // Remover la opción "Categorías" del submenú
         global $submenu;
         if (isset($submenu['edit.php?post_type=arm-categorias'])) {
@@ -97,10 +98,10 @@ class AcuarelARM_CPT_Admin {
      */
     public function redirect_to_integrated_view() {
         $screen = get_current_screen();
-        
+
         // Redirigir si se accede directamente a la lista de categorías o productos
         if ($screen && (
-            $screen->id === 'edit-arm-categorias' || 
+            $screen->id === 'edit-arm-categorias' ||
             $screen->id === 'edit-arm-productos' ||
             $screen->id === 'arm-categorias' ||
             $screen->id === 'arm-productos'
@@ -128,7 +129,7 @@ class AcuarelARM_CPT_Admin {
 
         $valid_post_types = array('arm-categorias', 'arm-productos', 'arm-alergenos');
         $current_post_type = isset($_GET['post_type']) ? $_GET['post_type'] : '';
-        
+
         if (isset($_GET['post'])) {
             $current_post_type = get_post_type($_GET['post']);
         }
@@ -294,7 +295,7 @@ class AcuarelARM_CPT_Admin {
                                 </td>
                             </tr>
                         </table>
-                        
+
                         <p class="submit">
                             <button type="submit" id="save-settings-btn" class="button button-primary">
                                 <?php _e('Guardar Configuración', 'acuarel-arm-cpt'); ?>
@@ -434,11 +435,11 @@ class AcuarelARM_CPT_Admin {
                     <p class="description" style="color: #dc3232; font-weight: bold;">
                         <?php _e('Las siguientes acciones son irreversibles. Procede con precaución.', 'acuarel-arm-cpt'); ?>
                     </p>
-                    
+
                     <button type="button" id="reset-data-btn" class="button button-secondary" style="margin-right: 10px;">
                         <?php _e('🔄 Restablecer Datos de Ejemplo', 'acuarel-arm-cpt'); ?>
                     </button>
-                    
+
                     <button type="button" id="delete-all-data-btn" class="button button-secondary" style="color: #dc3232; border-color: #dc3232;">
                         <?php _e('🗑️ Eliminar Todos los Datos', 'acuarel-arm-cpt'); ?>
                     </button>
@@ -472,7 +473,7 @@ class AcuarelARM_CPT_Admin {
         ?>
         <div class="wrap acuarel-arm-cpt-admin">
             <h1><?php _e('Gestión de Menú', 'acuarel-arm-cpt'); ?></h1>
-            
+
             <div class="acuarel-arm-controls">
                 <button type="button" class="button button-primary nueva-categoria-btn">
                     <?php _e('Añadir Categoría', 'acuarel-arm-cpt'); ?>
@@ -480,7 +481,7 @@ class AcuarelARM_CPT_Admin {
             </div>
 
             <div id="categorias-accordion" class="acuarel-arm-accordion">
-                <?php foreach ($categorias as $categoria): 
+                <?php foreach ($categorias as $categoria):
                     // Obtener productos de esta categoría
                     $productos = get_posts(array(
                         'post_type' => 'arm-productos',
@@ -501,13 +502,13 @@ class AcuarelARM_CPT_Admin {
                         <h3 class="categoria-header">
                             <span class="categoria-title"><?php echo esc_html($categoria->post_title); ?></span>
                             <div class="categoria-actions">
-                                <button type="button" class="button button-small editar-categoria-btn" 
-                                        data-id="<?php echo $categoria->ID; ?>" 
-                                        data-nombre="<?php echo esc_attr($categoria->post_title); ?>" 
+                                <button type="button" class="button button-small editar-categoria-btn"
+                                        data-id="<?php echo $categoria->ID; ?>"
+                                        data-nombre="<?php echo esc_attr($categoria->post_title); ?>"
                                         data-descripcion="<?php echo esc_attr($categoria->post_content); ?>"
                                         title="<?php _e('Editar', 'acuarel-arm-cpt'); ?>">✏️</button>
-                                <button type="button" class="button button-small eliminar-categoria-btn" 
-                                        data-id="<?php echo $categoria->ID; ?>" 
+                                <button type="button" class="button button-small eliminar-categoria-btn"
+                                        data-id="<?php echo $categoria->ID; ?>"
                                         data-nombre="<?php echo esc_attr($categoria->post_title); ?>"
                                         title="<?php _e('Eliminar', 'acuarel-arm-cpt'); ?>">🗑️</button>
                             </div>
@@ -522,7 +523,7 @@ class AcuarelARM_CPT_Admin {
                                 </div>
 
                                 <div class="productos-list">
-                                    <?php foreach ($productos as $producto): 
+                                    <?php foreach ($productos as $producto):
                                         $precio1 = get_post_meta($producto->ID, '_acuarel_producto_precio1', true);
                                         $precio2 = get_post_meta($producto->ID, '_acuarel_producto_precio2', true);
                                         $alergenos_ids = get_post_meta($producto->ID, '_acuarel_producto_alergenos', true);
@@ -540,7 +541,7 @@ class AcuarelARM_CPT_Admin {
                                                     <?php endif; ?>
                                                 </div>
                                                 <div class="producto-alergenos">
-                                                    <?php foreach ($alergenos_ids as $alergeno_id): 
+                                                    <?php foreach ($alergenos_ids as $alergeno_id):
                                                         $alergeno_post = get_post($alergeno_id);
                                                         if ($alergeno_post) {
                                                             $icono = get_post_meta($alergeno_id, '_acuarel_alergeno_icono', true);
@@ -638,7 +639,7 @@ class AcuarelARM_CPT_Admin {
                 'posts_per_page' => -1,
                 'post_status' => 'publish'
             ));
-            
+
             if (!empty($categorias)) {
                 $current_categoria = isset($_GET['categoria_filter']) ? $_GET['categoria_filter'] : '';
                 echo '<select name="categoria_filter">';
@@ -692,11 +693,11 @@ class AcuarelARM_CPT_Admin {
 
         $keep_data = isset($_POST['keep_data_on_uninstall']) ? intval($_POST['keep_data_on_uninstall']) : 0;
         $export_expiration = isset($_POST['export_expiration_time']) ? absint($_POST['export_expiration_time']) : 3600;
-        
+
         // Debug log
         error_log('Ajax save settings - POST data: ' . print_r($_POST, true));
         error_log('Ajax save settings - keep_data calculated: ' . $keep_data);
-        
+
         if ($export_expiration < 60) {
             $export_expiration = 60;
         }
@@ -715,7 +716,7 @@ class AcuarelARM_CPT_Admin {
         }
 
         $export_types = isset($_POST['export_types']) ? $_POST['export_types'] : array();
-        
+
         if (empty($export_types)) {
             wp_send_json_error('Selecciona al menos un tipo de dato para exportar.');
         }
@@ -760,14 +761,14 @@ class AcuarelARM_CPT_Admin {
         $filename = 'acuarel-arm-cpt-export-' . date('Y-m-d-H-i-s') . '.json';
         $upload_dir = wp_upload_dir();
         $file_path = $upload_dir['basedir'] . '/acuarel-exports/';
-        
+
         // Crear directorio si no existe
         if (!file_exists($file_path)) {
             wp_mkdir_p($file_path);
         }
-        
+
         $full_path = $file_path . $filename;
-        
+
         // Escribir datos JSON
         $json_data = wp_json_encode($export_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         file_put_contents($full_path, $json_data);
@@ -882,9 +883,9 @@ class AcuarelARM_CPT_Admin {
 
         // Eliminar todos los CPTs y recrear datos de ejemplo
         $this->delete_all_cpt_data();
-        
+
         // Recrear datos de ejemplo
-        $main_plugin = AcuarelARM_CPT_Main::get_instance();
+        $main_plugin = AcuarelARM_CPT_Main::getInstance();
         $main_plugin->create_sample_data();
 
         wp_send_json_success('Datos restablecidos correctamente.');
@@ -901,33 +902,33 @@ class AcuarelARM_CPT_Admin {
 
     private function delete_all_cpt_data() {
         $post_types = array('arm-categorias', 'arm-productos', 'arm-alergenos');
-        
+
         foreach ($post_types as $post_type) {
             $posts = get_posts(array(
                 'post_type' => $post_type,
                 'posts_per_page' => -1,
                 'post_status' => 'any'
             ));
-            
+
             foreach ($posts as $post) {
                 wp_delete_post($post->ID, true);
             }
         }
-        
+
         // Limpiar opciones
         delete_option('acuarel_arm_cpt_menu_dia');
     }
 
     public function ajax_update_order() {
         check_ajax_referer('acuarel_arm_cpt_nonce', 'nonce');
-        
+
         if (!current_user_can('manage_options')) {
             wp_send_json_error('No tienes permisos.');
         }
 
         $orders = $_POST['orders'];
         $post_type = sanitize_text_field($_POST['post_type']);
-        
+
         if (!in_array($post_type, array('arm-categorias', 'arm-productos'))) {
             wp_send_json_error('Tipo de post no válido.');
         }
@@ -981,7 +982,7 @@ class AcuarelARM_CPT_Admin {
         foreach ($products as $product) {
             $categoria_id = get_post_meta($product->ID, '_acuarel_producto_categoria', true);
             $categoria_slug = '';
-            
+
             if ($categoria_id) {
                 $categoria_post = get_post($categoria_id);
                 if ($categoria_post) {
@@ -991,7 +992,7 @@ class AcuarelARM_CPT_Admin {
 
             $alergenos_ids = get_post_meta($product->ID, '_acuarel_producto_alergenos', true);
             $alergenos_slugs = array();
-            
+
             if (is_array($alergenos_ids)) {
                 foreach ($alergenos_ids as $alergeno_id) {
                     $alergeno_post = get_post($alergeno_id);
@@ -1048,7 +1049,7 @@ class AcuarelARM_CPT_Admin {
      */
     private function import_categories($categories_data) {
         $imported_count = 0;
-        
+
         foreach ($categories_data as $category_data) {
             $post_data = array(
                 'post_type' => 'arm-categorias',
@@ -1060,7 +1061,7 @@ class AcuarelARM_CPT_Admin {
             );
 
             $post_id = wp_insert_post($post_data);
-            
+
             if ($post_id && !is_wp_error($post_id)) {
                 $imported_count++;
             }
@@ -1074,7 +1075,7 @@ class AcuarelARM_CPT_Admin {
      */
     private function import_allergens($allergens_data) {
         $imported_count = 0;
-        
+
         foreach ($allergens_data as $allergen_data) {
             $post_data = array(
                 'post_type' => 'arm-alergenos',
@@ -1085,13 +1086,13 @@ class AcuarelARM_CPT_Admin {
             );
 
             $post_id = wp_insert_post($post_data);
-            
+
             if ($post_id && !is_wp_error($post_id)) {
                 // Añadir meta del icono
                 if (isset($allergen_data['icono'])) {
                     update_post_meta($post_id, '_acuarel_alergeno_icono', sanitize_text_field($allergen_data['icono']));
                 }
-                
+
                 $imported_count++;
             }
         }
@@ -1104,7 +1105,7 @@ class AcuarelARM_CPT_Admin {
      */
     private function import_products($products_data) {
         $imported_count = 0;
-        
+
         foreach ($products_data as $product_data) {
             $post_data = array(
                 'post_type' => 'arm-productos',
@@ -1116,7 +1117,7 @@ class AcuarelARM_CPT_Admin {
             );
 
             $post_id = wp_insert_post($post_data);
-            
+
             if ($post_id && !is_wp_error($post_id)) {
                 // Añadir precios
                 if (isset($product_data['precio1'])) {
@@ -1137,14 +1138,14 @@ class AcuarelARM_CPT_Admin {
                 // Buscar alérgenos por slugs
                 if (isset($product_data['alergenos_slugs']) && is_array($product_data['alergenos_slugs'])) {
                     $alergenos_ids = array();
-                    
+
                     foreach ($product_data['alergenos_slugs'] as $alergeno_slug) {
                         $alergeno = get_page_by_path($alergeno_slug, OBJECT, 'arm-alergenos');
                         if ($alergeno) {
                             $alergenos_ids[] = $alergeno->ID;
                         }
                     }
-                    
+
                     if (!empty($alergenos_ids)) {
                         update_post_meta($post_id, '_acuarel_producto_alergenos', $alergenos_ids);
                     }

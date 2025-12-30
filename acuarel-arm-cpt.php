@@ -11,34 +11,27 @@ Domain Path: /languages
 License: GPL v2 or later
 */
 
-// Prevenir acceso directo
-if (!defined('ABSPATH')) {
-    exit;
-}
+namespace AcuarelArmCpt;
 
-// Definir constantes del plugin
+// Prevenir acceso directo
+defined('ABSPATH') || exit;
+
+require_once dirname( __FILE__ ) . '/vendor/autoload.php';
+
+// Definir constantes del plugin (a eliminar posiblemente)
 define('ACUAREL_ARM_CPT_VERSION', '1.0.0');
 define('ACUAREL_ARM_CPT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ACUAREL_ARM_CPT_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('ACUAREL_ARM_CPT_PLUGIN_FILE', __FILE__);
 
-// Autoload de clases
-spl_autoload_register(function ($class) {
-    if (strpos($class, 'AcuarelARM_CPT_') === 0) {
-        $class_file = str_replace('AcuarelARM_CPT_', '', $class);
-        $file = ACUAREL_ARM_CPT_PLUGIN_DIR . 'classes/' . $class_file . '.php';
-        if (file_exists($file)) {
-            require_once $file;
-        }
-    }
-});
+
 
 // Clase principal del plugin
 class AcuarelARM_CPT_Main {
 
     private static $instance = null;
 
-    public static function get_instance() {
+    public static function getInstance() {
         if (null === self::$instance) {
             self::$instance = new self();
         }
@@ -64,9 +57,9 @@ class AcuarelARM_CPT_Main {
         $this->includes();
 
         // Inicializar componentes
-        AcuarelARM_CPT_PostTypes::get_instance();
-        AcuarelARM_CPT_Admin::get_instance();
-        AcuarelARM_CPT_Shortcodes::get_instance();
+        ArmPostTypes::getInstance();
+        // ArmAdmin::getInstance();
+        // ArmShortcodes::getInstance();
 
         // Hook para actualizar versión si es necesario
         add_action('init', array($this, 'check_version'));
@@ -133,7 +126,7 @@ class AcuarelARM_CPT_Main {
 
     public function activate() {
         // Inicializar CPTs inmediatamente
-        AcuarelARM_CPT_PostTypes::get_instance();
+        ArmPostTypes::getInstance();
 
         // Flush rewrite rules
         flush_rewrite_rules();
@@ -305,7 +298,7 @@ class AcuarelARM_CPT_Main {
 }
 
 // Inicializar el plugin
-AcuarelARM_CPT_Main::get_instance();
+AcuarelARM_CPT_Main::getInstance();
 
 // Hook para añadir enlace de configuración en la página de plugins
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), function($links) {
